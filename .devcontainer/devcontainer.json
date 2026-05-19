@@ -18,12 +18,15 @@
   "customizations": {
     "vscode": {
       "settings": {
-        "terraform.languageServer.terraform.path": "/home/runtimeuser/tfenv/bin/terraform"
+        "terraform.languageServer.terraform.path": "/usr/bin/terraform"
       },
       "extensions": [
+        "esbenp.prettier-vscode",
+        "hashicorp.terraform",
         "ms-azuretools.vscode-azureterraform",
-        "EditorConfig.EditorConfig",
-        "hashicorp.terraform"
+        "ms-vscode.azurecli",
+        "ms-vscode.makefile-tools",
+        "redhat.vscode-yaml"
       ]
     }
   }
