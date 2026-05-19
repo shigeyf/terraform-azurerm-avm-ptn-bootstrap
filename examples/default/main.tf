@@ -1,10 +1,14 @@
 terraform {
-  required_version = "~> 1.5"
+  required_version = "~> 1.9"
 
   required_providers {
+    azapi = {
+      source  = "azure/azapi"
+      version = "~> 2.5"
+    }
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "~> 4.21"
+      version = "~> 4.37"
     }
     modtm = {
       source  = "azure/modtm"
@@ -18,47 +22,36 @@ terraform {
 }
 
 provider "azurerm" {
+  storage_use_azuread = true
   features {}
 }
 
-
-## Section to provide a random Azure region for the resource group
-# This allows us to randomize the region for the resource group.
-module "regions" {
-  source  = "Azure/avm-utl-regions/azurerm"
-  version = "~> 0.1"
+resource "random_pet" "this" {
+  length    = 1
+  separator = ""
 }
 
-# This allows us to randomize the region for the resource group.
-resource "random_integer" "region_index" {
-  max = length(module.regions.regions) - 1
-  min = 0
-}
-## End of section to provide a random Azure region for the resource group
-
-# This ensures we have unique CAF compliant names for our resources.
-module "naming" {
-  source  = "Azure/naming/azurerm"
-  version = "~> 0.3"
+resource "random_integer" "suffix" {
+  max = 999
+  min = 100
 }
 
-# This is required for resource modules
-resource "azurerm_resource_group" "this" {
-  location = module.regions.regions[random_integer.region_index.result].name
-  name     = module.naming.resource_group.name_unique
+locals {
+  suffix = "${random_pet.this.id}${random_integer.suffix.result}"
 }
 
 # This is the module call
-# Do not specify location here due to the randomization above.
-# Leaving location as `null` will cause the module to use the resource group location
-# with a data source.
-module "test" {
+# Deploys with default settings (CMK disabled, ZRS replication, soft delete enabled)
+module "bootstrap" {
   source = "../../"
 
-  # source             = "Azure/avm-<res/ptn>-<name>/azurerm"
-  # ...
-  location            = azurerm_resource_group.this.location
-  name                = "TODO" # TODO update with module.naming.<RESOURCE_TYPE>.name_unique
-  resource_group_name = azurerm_resource_group.this.name
-  enable_telemetry    = var.enable_telemetry # see variables.tf
+  customer_managed_key_name = "cmk-storage"
+  key_vault_name            = "kv-bootstrap-${local.suffix}"
+  location                  = "japaneast"
+  resource_group_name       = "rg-bootstrap-${local.suffix}"
+  storage_account_name      = "stbootstrap${local.suffix}"
+  enable_telemetry          = var.enable_telemetry
+  tags = {
+    example = "default"
+  }
 }

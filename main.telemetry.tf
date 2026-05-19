@@ -1,3 +1,7 @@
+# main.telemetry.tf
+# AVM Telemetry Implementation
+# See: https://aka.ms/avm/telemetryinfo
+
 data "azapi_client_config" "telemetry" {
   count = var.enable_telemetry ? 1 : 0
 }
@@ -9,8 +13,7 @@ data "modtm_module_source" "telemetry" {
 }
 
 locals {
-  # If your module does not support a location, then set this local to "unknown"
-  # If the location is sourced from a collection or other value, then you can update this local to set it to the location
+  # Main location for telemetry tracking
   main_location = var.location
 }
 
@@ -29,18 +32,8 @@ resource "modtm_telemetry" "telemetry" {
     random_id       = one(random_uuid.telemetry).result
   }, { location = local.main_location })
 }
-locals {
-  avm_azapi_headers = !var.enable_telemetry ? {} : (local.fork_avm ? {
-    fork_avm  = "true"
-    random_id = one(random_uuid.telemetry).result
-    } : {
-    avm                = "true"
-    random_id          = one(random_uuid.telemetry).result
-    avm_module_source  = one(data.modtm_module_source.telemetry).module_source
-    avm_module_version = one(data.modtm_module_source.telemetry).module_version
-  })
-}
 
+# AVM telemetry headers for AzAPI provider
 locals {
   fork_avm = !anytrue([for r in local.valid_module_source_regex : can(regex(r, one(data.modtm_module_source.telemetry).module_source))])
 }
@@ -52,6 +45,18 @@ locals {
     "git::https://github\\.com/[A|a]zure/.+",
     "git::ssh:://git@github\\.com/[A|a]zure/.+",
   ]
+}
+
+locals {
+  avm_azapi_headers = !var.enable_telemetry ? {} : (local.fork_avm ? {
+    fork_avm  = "true"
+    random_id = one(random_uuid.telemetry).result
+    } : {
+    avm                = "true"
+    random_id          = one(random_uuid.telemetry).result
+    avm_module_source  = one(data.modtm_module_source.telemetry).module_source
+    avm_module_version = one(data.modtm_module_source.telemetry).module_version
+  })
 }
 
 locals {

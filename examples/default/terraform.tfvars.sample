@@ -1,0 +1,11 @@
+# terraform.tfvars.sample
+#
+# Optional overrides for the default example.
+# Copy this file to terraform.tfvars to customize values.
+#
+# Note: Resource names are auto-generated with random suffixes in main.tf.
+# Use this file only if you need to override telemetry settings.
+#
+
+# Optional - Telemetry
+enable_telemetry = false

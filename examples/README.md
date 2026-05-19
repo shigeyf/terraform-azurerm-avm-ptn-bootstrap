@@ -1,9 +1,30 @@
 # Examples
 
-- Create a directory for each example.
-- Create a `_header.md` file in each directory to describe the example.
-- See the `default` example provided as a skeleton - this must remain, but you can add others.
-- Run `make fmt && make docs` from the repo root to generate the required documentation.
-- If you want an example to be ignored by the end to end pipeline add a `.e2eignore` file to the example directory. 
+This directory contains examples demonstrating how to use this module.
 
-> **Note:** Examples must be deployable and idempotent. Ensure that no input variables are required to run the example and that random values are used to ensure unique resource names. E.g. use the [naming module](https://registry.terraform.io/modules/Azure/naming/azurerm/latest) to generate a unique name for a resource.
+## Available Examples
+
+| Example | Description |
+|---------|-------------|
+| [default](./default/) | Deploys with default settings (CMK disabled, ZRS, soft delete enabled) |
+| [cmk](./cmk/) | Deploys with Customer Managed Key (CMK) encryption enabled |
+
+## Usage
+
+Each example is self-contained and can be deployed independently:
+
+```bash
+cd examples/<example_name>
+terraform init
+terraform plan
+terraform apply
+```
+
+## Notes
+
+- Examples use random suffixes to ensure unique resource names and idempotent deployments.
+- No input variables are required — all examples use sensible defaults.
+- Copy `terraform.tfvars.sample` to `terraform.tfvars` to override defaults for your environment.
+- Run `make fmt && make docs` from the repo root to regenerate documentation after changes.
+- Add a `.e2eignore` file to an example directory to exclude it from end-to-end pipeline tests.
+
